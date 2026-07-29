@@ -1,0 +1,10 @@
+.env
+.env.example
+.git
+.gitignore
+.DS_Store
+bin/
+resources/
+slacktomatgo
+activity_log.jsonl
+CLAUDE.md

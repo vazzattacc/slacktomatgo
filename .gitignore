@@ -1,0 +1,4 @@
+/slacktomatgo
+.env
+activity_log.jsonl
+user_tokens.json

@@ -1,0 +1,27 @@
+display_information:
+  name: Slacktomat
+oauth_config:
+  redirect_urls:
+    - http://localhost:8080/slack/oauth/callback
+  scopes:
+    bot:
+      - chat:write
+      - channels:history
+      - groups:history
+      - im:history
+      - im:write
+      - users:read
+    user:
+      - im:history
+      - im:read
+settings:
+  event_subscriptions:
+    bot_events:
+      - message.channels
+      - message.groups
+      - message.im
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false

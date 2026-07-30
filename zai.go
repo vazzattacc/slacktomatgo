@@ -76,7 +76,7 @@ func analyzeWithZAI(ctx context.Context, system, text string) (*Decision, error)
 			{Role: "system", Content: jsonOnlySystem},
 			{Role: "user", Content: text},
 		},
-		Thinking:    &zaiThinking{Type: "enabled"},
+		Thinking:    &zaiThinking{Type: "disabled"},
 		MaxTokens:   1024,
 		Temperature: 1.0,
 	}

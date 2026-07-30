@@ -74,6 +74,7 @@ func ApplyDecision(api *slack.Client, channel, threadTS, managerID, text string,
 		ReplyInThread(api, channel, threadTS, *decision.Reply)
 	}
 
+	// error is here
 	if len(decision.DMRecipients) > 0 && decision.DMText != nil && *decision.DMText != "" {
 		DMTeamMembers(api, decision.DMRecipients, *decision.DMText)
 	}

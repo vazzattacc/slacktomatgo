@@ -76,10 +76,16 @@ Keep reply and dm_text short and natural, like a real Slack message.`
 
 var anthropicClient = anthropic.NewClient()
 
-// AnalyzeMessage returns a structured triage decision for a manager's message. Claude is
-// the default; short/simple messages are routed to Z.AI's GLM model instead when
-// ZAI_API_KEY is set (see useZAI), falling back to Claude if that call fails.
+// AnalyzeMessage returns a structured triage decision for a manager's message. Three
+// tiers, cheapest first: short simple directives that don't need real triage get a
+// hardcoded canned reply with no LLM call at all (tryCannedResponse); short/simple
+// messages that don't match that get routed to Z.AI's GLM model when ZAI_API_KEY is set
+// (see useZAI); everything else - and any Z.AI failure - goes to Claude.
 func AnalyzeMessage(ctx context.Context, text string) (*Decision, error) {
+	if decision := tryCannedResponse(text); decision != nil {
+		return decision, nil
+	}
+
 	names := TeamMemberNames()
 	namesStr := "(none configured)"
 	if len(names) > 0 {

@@ -49,6 +49,8 @@ func ReplyInThread(api *slack.Client, channel, threadTS, text string) {
 	}
 }
 
+// Maybe This type of OpenConversation, we could try to use OpenDialog.
+// It's not a stable function we can try it.
 func DMTeamMembers(api *slack.Client, names []string, text string) {
 	for _, name := range names {
 		userID, ok := TeamMembers[name]

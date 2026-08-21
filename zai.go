@@ -121,7 +121,10 @@ func analyzeWithZAI(ctx context.Context, system, text string) (*Decision, error)
 
 	content := extractJSONObject(chatResp.Choices[0].Message.Content)
 
-	var decision Decision
+	var decision = Decision{
+		Urgency: 2,
+	}
+
 	if err := json.Unmarshal([]byte(content), &decision); err != nil {
 		return nil, fmt.Errorf("failed to parse decision JSON from z.ai: %w (content: %s)", err, content)
 	}

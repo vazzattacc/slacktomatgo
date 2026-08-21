@@ -37,6 +37,8 @@ const cannedMaxMessageLen = 90
 // the message doesn't clearly match, so the caller falls back to Z.AI/Claude.
 func tryCannedResponse(text string) *Decision {
 	trimmed := strings.TrimSpace(text)
+	urgency := 1
+
 	if trimmed == "" || len(trimmed) > cannedMaxMessageLen {
 		return nil
 	}
@@ -50,6 +52,7 @@ func tryCannedResponse(text string) *Decision {
 	lower := strings.ToLower(trimmed)
 	for _, kw := range urgentKeywords {
 		if strings.Contains(lower, kw) {
+			urgency = 3
 			return nil
 		}
 	}
@@ -62,7 +65,7 @@ func tryCannedResponse(text string) *Decision {
 	reply := cannedAcks[rand.Intn(len(cannedAcks))]
 	return &Decision{
 		MessageType: "delegation",
-		Urgency:     "low",
+		Urgency:     urgency,
 		Reasoning:   "matched simple-directive pattern; canned acknowledgment used instead of an LLM call",
 		Reply:       &reply,
 	}

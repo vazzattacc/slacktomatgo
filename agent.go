@@ -14,7 +14,7 @@ import (
 // Decision is Claude's structured triage output for one manager message.
 type Decision struct {
 	MessageType  string   `json:"message_type"`
-	Urgency      string   `json:"urgency"`
+	Urgency      int      `json:"urgency"`
 	Reasoning    string   `json:"reasoning"`
 	Reply        *string  `json:"reply"`
 	DMRecipients []string `json:"dm_recipients"`
@@ -29,8 +29,8 @@ var responseSchema = map[string]any{
 			"enum": []string{"check_in", "delegation", "status_request", "urgent_issue", "other"},
 		},
 		"urgency": map[string]any{
-			"type": "string",
-			"enum": []string{"low", "medium", "high"},
+			"type": "integer",
+			"enum": []int{1, 2, 3},
 		},
 		"reasoning": map[string]any{
 			"type":        "string",
@@ -132,7 +132,9 @@ func analyzeWithAnthropic(ctx context.Context, system, text string) (*Decision, 
 
 	for _, block := range resp.Content {
 		if tb, ok := block.AsAny().(anthropic.TextBlock); ok {
-			var decision Decision
+			var decision = Decision{
+				Urgency: 2,
+			}
 			if err := json.Unmarshal([]byte(tb.Text), &decision); err != nil {
 				return nil, fmt.Errorf("failed to parse decision JSON: %w", err)
 			}

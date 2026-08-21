@@ -156,13 +156,18 @@ func postDraftPreview(api *slack.Client, channelID, reviewerUserID, text string)
 // any outgoing DM before it actually sends (see DraftDMTeamMembers).
 // Callers (e.g. main.go) need to pass this through; it should come
 // from your app's config, not from anything in the incoming event.
-func ApplyDecision(api *slack.Client, channel, threadTS, managerID, reviewerUserID, text string, decision *Decision) {
-	if decision.Reply != nil && *decision.Reply != "" {
+func ApplyDecision(api *slack.Client, channel, threadTS, managerID, text string, decision *Decision) {
+
+	// When it's a canned message, we can reply in-thread immediately with no human review.
+	if decision.Urgency == 1 && decision.Reply != nil && *decision.Reply != "" {
+		log.Printf("canned replying in thread to %s: %q", managerID, *decision.Reply)
 		ReplyInThread(api, channel, threadTS, *decision.Reply)
 	}
 
-	if len(decision.DMRecipients) > 0 && decision.DMText != nil && *decision.DMText != "" {
-		DraftDMTeamMembers(api, decision.DMRecipients, *decision.DMText, reviewerUserID)
+	// When it's not a canned message (i.e. urgency > 1), we draft the DM for human review first.
+	if decision.Urgency > 1 && decision.DMText != nil && *decision.DMText != "" {
+		log.Printf("ai generated DM to %s: %q", decision.DMRecipients, *decision.DMText)
+		DraftDMTeamMembers(api, decision.DMRecipients, *decision.DMText, "U0BJ29S9J0H")
 	}
 
 	LogEvent(managerID, text, *decision)
